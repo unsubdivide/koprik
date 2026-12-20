@@ -421,7 +421,9 @@
     '{name} is offline': '{name} не в сети',
     'Sent to {name}': 'Отправлено {name}',
     'No releases on GitHub yet': 'На GitHub пока нет выпусков',
-    'No internet connection': 'Нет подключения к интернету'
+    'No internet connection': 'Нет подключения к интернету',
+    'Koprik is free. Support pays for the Apple and Windows signing certificates that remove the security warnings on first launch, and later for an always-online relay.': 'Koprik бесплатный. Поддержка оплачивает сертификаты Apple и Windows, которые убирают предупреждения безопасности при первом запуске, а позже — сервер, который всегда на связи.',
+    'Support on Boosty': 'Поддержать на Boosty'
   }
 
   const UZ = {
@@ -829,7 +831,9 @@
     '{name} is offline': '{name} oflayn',
     'Sent to {name}': '{name}ga yuborilgan',
     'No releases on GitHub yet': 'GitHubda hali relizlar yoʻq',
-    'No internet connection': 'Internet aloqasi yoʻq'
+    'No internet connection': 'Internet aloqasi yoʻq',
+    'Koprik is free. Support pays for the Apple and Windows signing certificates that remove the security warnings on first launch, and later for an always-online relay.': 'Koprik bepul. Qoʻllab-quvvatlash birinchi ochilishdagi xavfsizlik ogohlantirishlarini olib tashlaydigan Apple va Windows sertifikatlariga, keyinchalik esa doim onlayn serverga sarflanadi.',
+    'Support on Boosty': 'Boostyda qoʻllab-quvvatlash'
   }
 
   const DICT = { en: {}, ru: RU, uz: UZ }

@@ -1030,3 +1030,5 @@ body:not(.solid) .modal, body:not(.solid) .menu, body:not(.solid) .toast, body:n
 }
 /* previews that are still loading: show the file icon underneath instead of an empty image box */
 img.th:not([src]), .ficon img:not([src]) { visibility: hidden; }
+.support-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.support-row p { flex: 1 1 100%; margin: 0 0 4px; color: var(--muted); font-size: 12.5px; line-height: 1.55; }

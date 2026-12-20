@@ -302,7 +302,7 @@ app.whenReady().then(async () => {
   })
   ipcMain.handle('update-check', () => updater.check(true))
   ipcMain.handle('update-install', () => updater.install())
-  ipcMain.handle('open-url', (e, url) => { if (/^https:\/\/github\.com\//.test(String(url))) shell.openExternal(url) })
+  ipcMain.handle('open-url', (e, url) => { if (/^https:\/\/(github\.com|boosty\.to)\//.test(String(url))) shell.openExternal(url) })
 
   ipcMain.handle('win', (e, action) => {
     if (!win) return

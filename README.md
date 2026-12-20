@@ -15,6 +15,20 @@ Sending a 100 GB render through Google Drive or Yandex Disk means paying for 100
 - **Private.** Only people you've added by key can connect, and everything is end-to-end encrypted.
 - **Free and open source** (MIT).
 
+## Support Koprik
+
+Koprik is free and will stay free, with no ads and no paid features. But a few things around it cost money every year, and that's what support pays for:
+
+- **Apple Developer membership: $99 a year.** Without it, macOS blocks Koprik on first launch ("Apple could not verify…") and Koprik can't update itself on Macs.
+- **A Windows code-signing certificate: about $130–300 a year.** Without it, Windows shows "Windows protected your PC" and names the publisher as "Unknown". Many clients stop right there.
+- **Later, an always-online relay:** a small server that keeps your shared folders available while your computer is off, and connects people whose office networks block direct connections. Servers cost money every month.
+
+If Koprik saves you a cloud subscription or a long upload, you can support it on Boosty:
+
+**[boosty.to/unsubdivide](https://boosty.to/unsubdivide)**
+
+Reporting bugs, suggesting features and telling other people about Koprik helps just as much.
+
 ## Screenshots
 
 | | |

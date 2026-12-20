@@ -1,7 +1,7 @@
 {
   "name": "koprik",
   "productName": "Koprik",
-  "version": "0.6.2",
+  "version": "0.6.3",
   "description": "Send big files directly between computers. Peer-to-peer, encrypted, no cloud, no size limit.",
   "main": "src/main.js",
   "license": "MIT",

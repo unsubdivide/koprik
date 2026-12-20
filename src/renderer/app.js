@@ -135,7 +135,7 @@ function avatar (who, size = 40, online = false) {
 // ---------- state ------------------------------------------------------------
 
 const UI_DEFAULTS = { motion: true, bg: null, bgMode: 'solid', solid: '#0e0e0e' }
-const APP_VERSION = '0.6.2'
+const APP_VERSION = '0.6.3'
 const UI = (() => {
   try { return { ...UI_DEFAULTS, ...JSON.parse(localStorage.getItem('koprik.ui') || '{}') } } catch { return { ...UI_DEFAULTS } }
 })()
@@ -1309,7 +1309,13 @@ function renderSettingsPage () {
         <label class="check-row"><input type="checkbox" id="set-autoupdate" ${P.autoUpdate ? 'checked' : ''}>${tr('Check for updates automatically')}</label>
         <div class="update-row" id="update-row">${updateRowHtml()}</div>
       </section>
-      <section class="set-card about"><h4>${tr('About')}</h4><p>Koprik ${esc(APP_VERSION)} · ${tr('free and open source (MIT) · end-to-end encrypted, peer-to-peer.')}</p></section>
+      <section class="set-card about"><h4>${tr('About')}</h4><p>Koprik ${esc(APP_VERSION)} · ${tr('free and open source (MIT) · end-to-end encrypted, peer-to-peer.')}</p>
+        <div class="support-row">
+          <p>${tr('Koprik is free. Support pays for the Apple and Windows signing certificates that remove the security warnings on first launch, and later for an always-online relay.')}</p>
+          <button class="btn sm primary" data-act="open-link" data-url="https://boosty.to/unsubdivide">${icon('heart')}${tr('Support on Boosty')}</button>
+          <button class="btn sm ghost" data-act="open-link" data-url="https://github.com/unsubdivide/koprik">${icon('external')}GitHub</button>
+        </div>
+      </section>
     </div>`
   const syncSegs = () => {
     $$('[data-bgmode]', main).forEach(b => b.classList.toggle('on', b.dataset.bgmode === UI.bgMode))
@@ -1873,6 +1879,7 @@ const actions = {
     }
     api.installUpdate()
   },
+  'open-link': el => api.openUrl(el.dataset.url),
   'update-dismiss': () => { S.updateDismissed = (S.update || {}).version; renderUpdateBanner() },
   'notif-clear': async () => { await run('clearNotifications'); loadNotifs() }
 }
