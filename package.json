@@ -5,7 +5,10 @@
   "description": "Send big files directly between computers. Peer-to-peer, encrypted, no cloud, no size limit.",
   "main": "src/main.js",
   "license": "MIT",
-  "author": "Koprik contributors",
+  "author": {
+    "name": "unsubdivide",
+    "email": "unsubdivide@gmail.com"
+  },
   "keywords": [
     "p2p",
     "file-transfer",
@@ -113,5 +116,6 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/unsubdivide/koprik.git"
-  }
+  },
+  "homepage": "https://github.com/unsubdivide/koprik"
 }
