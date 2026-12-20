@@ -1,7 +1,7 @@
 {
   "name": "koprik",
   "productName": "Koprik",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "description": "Send big files directly between computers. Peer-to-peer, encrypted, no cloud, no size limit.",
   "main": "src/main.js",
   "license": "MIT",
@@ -82,10 +82,19 @@
     },
     "mac": {
       "target": [
-        "dmg"
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
       ],
       "category": "public.app-category.productivity",
-      "icon": "build/icon.png"
+      "icon": "build/icon.png",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false
     },
     "linux": {
       "target": [
@@ -111,6 +120,9 @@
     ],
     "portable": {
       "artifactName": "Koprik-${version}-portable.exe"
+    },
+    "dmg": {
+      "artifactName": "Koprik-${version}-mac-${arch}.${ext}"
     }
   },
   "repository": {

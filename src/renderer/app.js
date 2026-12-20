@@ -135,7 +135,7 @@ function avatar (who, size = 40, online = false) {
 // ---------- state ------------------------------------------------------------
 
 const UI_DEFAULTS = { motion: true, bg: null, bgMode: 'solid', solid: '#0e0e0e' }
-const APP_VERSION = '0.6.1'
+const APP_VERSION = '0.6.2'
 const UI = (() => {
   try { return { ...UI_DEFAULTS, ...JSON.parse(localStorage.getItem('koprik.ui') || '{}') } } catch { return { ...UI_DEFAULTS } }
 })()

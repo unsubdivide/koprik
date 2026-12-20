@@ -84,7 +84,10 @@ Under the hood Koprik uses [Hyperswarm](https://github.com/holepunchto/hyperswar
 **From a release:** download the installer for your system from the Releases page.
 
 - **Windows:** `Koprik-Setup-x.y.z.exe` installs into Program Files with desktop and Start menu shortcuts, and updates itself. `Koprik-x.y.z-portable.exe` runs without installing, but it can't update itself (it tells you when a new version is out).
-- **macOS:** `.dmg`. **Linux:** `.AppImage` (updates itself) or `.deb`.
+- **macOS:** `Koprik-x.y.z-mac-arm64.dmg` for Apple Silicon (M1 and newer), `Koprik-x.y.z-mac-x64.dmg` for Intel Macs. Koprik tells you when a new version is out.
+- **Linux:** `.AppImage` (updates itself) or `.deb`.
+
+**First launch on a Mac.** Koprik doesn't have a paid Apple developer signature yet, so macOS blocks it the first time ("Apple could not verify…"). Drag Koprik to Applications, try to open it once, then go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**. You only do this once. If you prefer Terminal: `xattr -dr com.apple.quarantine /Applications/Koprik.app`
 
 **From source** (needs [Node.js](https://nodejs.org) 20 or newer):
 
@@ -123,7 +126,7 @@ Output goes to `dist/`.
 
 The update source is set by `repository` and `build.publish` (`owner` / `repo`) in `package.json`. If you fork Koprik, change both to your own repository.
 
-Builds are not code-signed yet, so Windows SmartScreen and macOS Gatekeeper will warn on first launch (on macOS: right-click → Open).
+Builds are not signed with paid certificates yet, so Windows SmartScreen and macOS Gatekeeper warn on first launch (see **First launch on a Mac** above).
 
 ## Things to know
 
