@@ -35,6 +35,7 @@ class Downloads {
     this.active = new Map() // `${peerKey}:${reqId}` -> job
     this.runtime = new Map() // job.id -> { ws, reqId, peer, lastBytes, lastTime }
     this.closing = new Map() // job.id -> promise that resolves when its .part file is fully written
+    this.groupRates = new Map() // group id -> { bytes, at, speed }
     if (!this.store.data.deferred) this.store.data.deferred = []
     // After a restart nothing is actually running.
     for (const j of this.jobs) if (j.status === 'active') j.status = 'queued'
@@ -333,6 +334,21 @@ class Downloads {
       g.peerName = this.engine.contactName(g.peer)
       if (g.files !== 1) g.file = null
       delete g.counts
+      // Speed of the whole group, measured on its total bytes. Summing per-file speeds dips to
+      // 0 every time the next file of a folder starts, so smooth over the group instead.
+      const r = this.groupRates.get(g.id)
+      const now = Date.now()
+      if (g.status !== 'active') this.groupRates.delete(g.id)
+      else if (!r) this.groupRates.set(g.id, { bytes: g.received, at: now, speed: g.speed })
+      else {
+        const dt = (now - r.at) / 1000
+        if (dt >= 0.8) {
+          const inst = Math.max(0, (g.received - r.bytes) / dt)
+          r.speed = r.speed ? r.speed * 0.6 + inst * 0.4 : inst
+          r.bytes = g.received; r.at = now
+        }
+        g.speed = r.speed || g.speed
+      }
     }
     for (const d of this.deferred) {
       map.set('d:' + d.id, {

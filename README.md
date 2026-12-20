@@ -4,7 +4,7 @@
 
 *Ko'prik* means "bridge" in Uzbek.
 
-![Browsing a contact's shared folder](docs/screenshot-browse.png)
+![Koprik: a chat with a client, with EXR plates downloading straight from their computer](docs/chat.png)
 
 ## Why
 
@@ -14,6 +14,15 @@ Sending a 100 GB render through Google Drive or Yandex Disk means paying for 100
 - **Nothing is copied.** A Koprik folder is *virtual*: it only points at files and folders where they already are on your disk. Add a 2 TB project folder and nothing moves.
 - **Private.** Only people you've added by key can connect, and everything is end-to-end encrypted.
 - **Free and open source** (MIT).
+
+## Screenshots
+
+| | |
+|---|---|
+| ![Frosted panels over the Pixel sky background](docs/chat-sky.png) | ![Browsing a shared folder: a 48-frame EXR sequence shown as one row with a preview](docs/browse.png) |
+| Pixel sky background with frosted panels | An EXR sequence in a shared folder, with a preview made on the owner's computer |
+| ![Downloads manager](docs/downloads.png) | ![The same chat in Russian](docs/chat-ru.png) |
+| Downloads manager: resume, open, show in folder | English, Russian and Uzbek |
 
 ## How it works
 
@@ -37,7 +46,7 @@ Under the hood Koprik uses [Hyperswarm](https://github.com/holepunchto/hyperswar
 ## Features
 
 **Working with clients**
-- **Telegram-style chat per contact**: send files like messages (attach button or drag & drop), with type-coloured names, previews and a download button that turns into a progress ring and then **Open**
+- **A chat for each contact**: send files like messages (attach button or drag & drop), with type-coloured names, previews and a download button that turns into a progress ring and then **Open**
 - **Right panel**: Shared (everything between you two), Transfers (live), Downloads (manager with filters, open, show in folder, remove)
 - **Invite codes per folder**: send `koprik:…:…` to a client, they paste it and see only that folder. One person or many, code expiry, delete any time, see who used it
 - **Access with an end date**: give a client a folder for 1 day, 1 week, 30 days…; it disappears for them on time
@@ -50,7 +59,7 @@ Under the hood Koprik uses [Hyperswarm](https://github.com/holepunchto/hyperswar
 - **Drop files on a contact** to send them: a new folder is made and shared with just that person
 - **Notifications**: desktop pop-ups plus a Notifications page with the full history
 - **Languages**: English, Russian and Uzbek (Settings → Language)
-- **Runs in the background** like Telegram or Spotify: closing the window keeps Koprik in the tray near the clock, so transfers keep going. Quit from the tray icon. Optional: start with Windows (starts quietly in the tray)
+- **Runs in the background**: closing the window keeps Koprik in the tray near the clock, so transfers keep going. Quit from the tray icon. Optional: start with Windows (starts quietly in the tray)
 - **Automatic updates** from GitHub Releases: checked on launch and every few hours, downloaded in the background, installed when you close Koprik or on "Restart and update". Can be turned off in Settings
 - **Analytics**: sent/received per contact, per day (last 30 days), this month, all time
 

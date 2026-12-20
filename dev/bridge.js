@@ -88,6 +88,14 @@ window.koprik = (() => {
     picks[p] = { files: [path.join(disk, 'plate_A001_C004.mov'), path.join(disk, 'grade_LUT.cube'), ...jpgs, path.join(disk, 'SH010_comp', 'exr', 'SH010_comp_v003.1002.exr')], folders: [path.join(disk, 'SH010_comp')], downloadDir: [path.join(dir, 'downloads2')], image: [] }
   }
   engines.a.setName('Aziz'); engines.b.setName('Bek')
+  // KOPRIK_PEERS="Timur,Kamila" adds extra scripted contacts (for demos and screenshots), driven through /__peer.
+  const extra = []
+  for (const name of (process.env.KOPRIK_PEERS || '').split(',').map(s => s.trim()).filter(Boolean)) {
+    const dir = path.join(TMP, 'x' + extra.length)
+    const e = await new Engine({ dataDir: path.join(dir, 'data'), downloadDir: path.join(dir, 'downloads'), bootstrap: testnet.bootstrap, osThumb }).start()
+    e.setName(name)
+    extra.push(e)
+  }
 
   const clients = { a: new Set(), b: new Set() }
   const sse = (p, ev, data) => { for (const res of clients[p]) res.write(`event: ${ev}\ndata: ${JSON.stringify(data ?? null)}\n\n`) }
@@ -116,7 +124,10 @@ window.koprik = (() => {
       if (req.method === 'POST') {
         const b = await body(req)
         let data
-        if (url.pathname === '/call') {
+        if (url.pathname === '/__peer') {
+          if (!Engine.API.includes(b.method)) throw new Error('bad method')
+          data = await extra[b.i][b.method](...(b.args || []))
+        } else if (url.pathname === '/call') {
           if (!Engine.API.includes(b.method)) throw new Error('bad method')
           data = await engines[p][b.method](...(b.args || []))
         } else if (url.pathname === '/pick') data = picks[p][b.kind] || []
@@ -127,7 +138,7 @@ window.koprik = (() => {
         return res.end(JSON.stringify({ ok: true, data }))
       }
       if (url.pathname === '/shim.js') { res.writeHead(200, { 'content-type': 'text/javascript' }); return res.end(shim) }
-      if (url.pathname === '/__keys') { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ a: engines.a.key, b: engines.b.key, tmp: TMP })) }
+      if (url.pathname === '/__keys') { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ a: engines.a.key, b: engines.b.key, extra: extra.map(e => e.key), tmp: TMP })) }
       const file = path.join(ROOT, url.pathname === '/' ? 'index.html' : path.normalize(url.pathname).replace(/^([/\\])+/, ''))
       if (!file.startsWith(ROOT)) { res.writeHead(403); return res.end() }
       let content = fs.readFileSync(file)

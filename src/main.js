@@ -66,7 +66,7 @@ function createWindow () {
     return { action: 'deny' }
   })
   win.on('focus', () => win.flashFrame(false))
-  // Like Telegram / Spotify: the close button hides the window, Koprik keeps running in the tray.
+  // The close button hides the window; Koprik keeps running in the tray.
   win.on('close', e => {
     if (appQuitting || !tray || !prefs.data.closeToTray) return
     e.preventDefault()

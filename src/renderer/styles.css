@@ -547,7 +547,7 @@ tr.frame td { height: 32px; color: var(--muted); }
 .seg button.on { background: #fff; color: #111; text-shadow: none; }
 .me-av { display: flex; align-items: center; gap: 14px; margin: 6px 0 4px; }
 
-/* ===================== v0.3: Telegram-style layout, smooth corners ===================== */
+/* ===================== v0.3: chat-first layout, smooth corners ===================== */
 /* Concentric corners: an inner shape's radius = outer radius - the gap between them,
    drawn as Apple-style continuous curves (squircles) where the engine supports it. */
 :root {
@@ -631,7 +631,7 @@ body.solid .composer .input { background: #1b1c1e; }
 .round.send:hover { transform: scale(1.05); }
 .round:active { transform: scale(.94); }
 
-/* drag & drop overlay, Telegram-like */
+/* drag & drop overlay */
 .drop-overlay { position: absolute; inset: 0; z-index: 20; display: none; padding: 16px; background: rgba(10, 12, 14, .55); backdrop-filter: blur(6px); }
 #main.dragging .drop-overlay { display: flex; }
 .drop-overlay .box { flex: 1; border: 2px dashed rgba(255, 255, 255, .55); border-radius: calc(var(--r-panel) - 6px); display: grid; place-items: center; text-align: center; background: rgba(255, 255, 255, .04); }
@@ -925,7 +925,7 @@ body.solid .step, body.solid .tile, body.solid .chart-card, body.solid .fcard, b
 .round.attach { background: transparent; border: 0; color: var(--muted); }
 .round.attach:hover { background: rgba(255, 255, 255, .07); color: var(--text); }
 
-/* chat bubbles: Telegram-like, modest radius with a small tail corner */
+/* chat bubbles: modest radius with a small tail corner */
 .bub { border-radius: 10px !important; border: 0 !important; }
 .bub.them { background: var(--surface-3) !important; border-bottom-left-radius: 3px !important; }
 .bub.me { background: #eef1f4 !important; box-shadow: none !important; border-bottom-right-radius: 3px !important; }
@@ -1028,3 +1028,5 @@ body:not(.solid) .modal, body:not(.solid) .menu, body:not(.solid) .toast, body:n
   -webkit-backdrop-filter: var(--glass-blur) !important; backdrop-filter: var(--glass-blur) !important;
   border: 0 !important;
 }
+/* previews that are still loading: show the file icon underneath instead of an empty image box */
+img.th:not([src]), .ficon img:not([src]) { visibility: hidden; }

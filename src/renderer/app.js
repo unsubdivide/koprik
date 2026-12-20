@@ -588,7 +588,7 @@ function buildChatShell (key) {
   ta.addEventListener('keydown', e => {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg() }
     if (e.key === 'Escape' && S.editing) { e.preventDefault(); cancelEdit() }
-    if (e.key === 'ArrowUp' && !ta.value && !S.editing) { // like Telegram: ↑ edits your last message
+    if (e.key === 'ArrowUp' && !ta.value && !S.editing) { // ↑ in an empty box edits your last message
       const last = [...((S.chat && S.chat.events) || [])].reverse().find(x => x.t === 'msg' && x.me && Date.now() - x.at < EDIT_WINDOW)
       if (last) { e.preventDefault(); startEdit(last) }
     }
@@ -654,7 +654,9 @@ function statusLine (ref, size) {
   if (g.status === 'waiting' || g.deferred) return `<span>${tr('Waiting for them to come online')}</span>`
   if (g.status === 'error') return `<span style="color:var(--red)">${tr('Failed, click to retry')}</span>`
   const pct = g.bytes ? Math.floor(g.received / g.bytes * 100) : 0
-  return `<span data-pct="${esc(g.viaParent ? g.ref : ref)}">${fmtBytes(g.received)} / ${fmtBytes(g.bytes)} · ${pct}%</span>${g.status === 'active' ? `<span>${fmtSpeed(g.speed)}</span>` : `<span>${esc(g.status)}</span>`}`
+  const r = esc(g.viaParent ? g.ref : ref)
+  const state = { queued: tr('Queued'), paused: tr('Paused') }[g.status] || ''
+  return `<span data-pct="${r}">${fmtBytes(g.received)} / ${fmtBytes(g.bytes)} · ${pct}%</span>${g.status === 'active' ? `<span data-speed="${r}">${fmtSpeed(g.speed)}</span>` : `<span>${esc(state)}</span>`}`
 }
 
 function peerTree () { return (S.chat && S.chat.key === S.view.key && S.chat.tree) || [] }
@@ -934,6 +936,7 @@ function updateRings () {
     const pct = g.bytes ? g.received / g.bytes : 0
     $$(`[data-ref="${CSS.escape(g.ref)}"] .fg`).forEach(el => { const c = 2 * Math.PI * 17; el.setAttribute('stroke-dashoffset', (c * (1 - pct)).toFixed(1)) })
     $$(`[data-pct="${CSS.escape(g.ref)}"]`).forEach(el => { el.textContent = `${fmtBytes(g.received)} / ${fmtBytes(g.bytes)} · ${Math.floor(pct * 100)}%` })
+    $$(`[data-speed="${CSS.escape(g.ref)}"]`).forEach(el => { el.textContent = fmtSpeed(g.speed) })
   }
 }
 
@@ -1932,7 +1935,7 @@ document.addEventListener('drop', async e => {
     await addPaths(id, paths)
   }
 })
-// In chat mode the Telegram-style overlay is used instead of the folder dropzone.
+// In chat mode the chat's own drop overlay is used instead of the folder dropzone.
 const style = document.createElement('style')
 style.textContent = '#main.chatmode .dropzone { display: none !important; }'
 document.head.appendChild(style)
