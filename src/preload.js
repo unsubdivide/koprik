@@ -1,10 +1,11 @@
 'use strict'
 const { contextBridge, ipcRenderer, webUtils } = require('electron')
 
-const CHANNELS = new Set(['state', 'transfers', 'peer-changed', 'activity', 'toast', 'open-chat', 'notifications', 'prefs', 'update'])
+const CHANNELS = new Set(['state', 'transfers', 'peer-changed', 'activity', 'toast', 'open-chat', 'notifications', 'prefs', 'update', 'phone', 'phone-progress', 'open-page'])
 
 contextBridge.exposeInMainWorld('koprik', {
   call: (method, ...args) => ipcRenderer.invoke('engine', method, args),
+  phone: (method, ...args) => ipcRenderer.invoke('phone', method, args),
   pick: kind => ipcRenderer.invoke('pick', kind),
   reveal: p => ipcRenderer.invoke('reveal', p),
   open: p => ipcRenderer.invoke('open', p),

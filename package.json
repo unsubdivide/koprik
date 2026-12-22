@@ -1,7 +1,7 @@
 {
   "name": "koprik",
   "productName": "Koprik",
-  "version": "0.6.3",
+  "version": "0.7.0",
   "description": "Send big files directly between computers. Peer-to-peer, encrypted, no cloud, no size limit.",
   "main": "src/main.js",
   "license": "MIT",
@@ -19,7 +19,7 @@
   "scripts": {
     "start": "electron .",
     "start:second": "electron . --profile=b",
-    "test": "node test/e2e.js && node test/features.js",
+    "test": "node test/e2e.js && node test/features.js && node test/phone.js",
     "dev:bridge": "node dev/bridge.js",
     "dist": "electron-builder",
     "dist:win": "electron-builder --win",
@@ -34,6 +34,7 @@
     "hyperswarm": "^4.17.2",
     "jpeg-js": "^0.4.4",
     "lucide-static": "^1.94.0",
+    "qrcode-generator": "^2.0.4",
     "three": "^0.187.0",
     "z32": "^1.1.0"
   },

@@ -7,6 +7,7 @@ const fs = require('fs')
 const { Engine } = require('./engine')
 const { Prefs } = require('./prefs')
 const { Updater } = require('./updater')
+const { PhoneServer } = require('./phone/server')
 const I18N = require('./renderer/i18n.js')
 
 // `npm run start:second` (or --profile=b) -> a second, independent identity on the same
@@ -24,6 +25,7 @@ let engine = null
 let tray = null
 let prefs = null
 let updater = null
+let phone = null // local web page for phones on the same Wi-Fi
 let appQuitting = false // true once the user really quits (tray menu, update, OS shutdown)
 let tr = s => s
 const startHidden = process.argv.includes('--hidden') // launched by "Start with Windows"
@@ -190,6 +192,9 @@ app.whenReady().then(async () => {
   })
   engine.setTranslator(tr)
   await engine.start()
+  phone = new PhoneServer({ file: path.join(app.getPath('userData'), 'phone.json'), engine, t: () => tr })
+  phone.on('changed', () => send('phone'))
+  phone.on('progress', p => send('phone-progress', p))
   engine.on('state', () => send('state'))
   engine.on('transfers', t => { send('transfers', t); updateTray(t) })
   engine.on('peer-changed', key => send('peer-changed', key))
@@ -202,6 +207,7 @@ app.whenReady().then(async () => {
       note.on('click', () => {
         showWindow()
         if (n.key) send('open-chat', n.key)
+        else if (n.page) send('open-page', n.page)
       })
       note.show()
     }
@@ -211,6 +217,11 @@ app.whenReady().then(async () => {
   ipcMain.handle('engine', (e, method, args) => {
     if (!Engine.API.includes(method)) throw new Error('Unknown method ' + method)
     return engine[method](...(args || []))
+  })
+
+  ipcMain.handle('phone', (e, method, args) => {
+    if (!PhoneServer.API.includes(method)) throw new Error('Unknown method ' + method)
+    return phone[method](...(args || []))
   })
 
   ipcMain.handle('pick', async (e, kind) => {
@@ -312,6 +323,7 @@ app.whenReady().then(async () => {
   })
 
   updater = new Updater({ prefs, emit: st => send('update', st), beforeInstall: () => { appQuitting = true } })
+  await phone.init()
   createWindow()
   createTray()
   // Keep the Windows "Run at startup" entry pointing at this copy of Koprik.
@@ -326,6 +338,7 @@ app.on('before-quit', async e => {
   if (quitting || !engine) return
   e.preventDefault()
   quitting = true
+  try { await phone.stop(false) } catch {}
   try { await engine.stop() } catch {}
   app.quit()
 })

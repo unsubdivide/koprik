@@ -506,14 +506,14 @@ class Engine extends EventEmitter {
     return n + ' ' + word + (n === 1 ? '' : 's')
   }
 
-  _notify (key, title, body) {
+  _notify (key, title, body, page = null) {
     const list = this.activityStore.data.notifications || (this.activityStore.data.notifications = [])
-    list.push({ id: newId(), at: Date.now(), key, title: String(title).slice(0, 120), body: String(body).slice(0, 300), read: false })
+    list.push({ id: newId(), at: Date.now(), key, title: String(title).slice(0, 120), body: String(body).slice(0, 300), page: page || undefined, read: false })
     if (list.length > 300) list.splice(0, list.length - 300)
     this.activityStore.save()
     this.emit('notifications')
     if (this.settings.data.notify === false) return
-    this.emit('notify', { key, title, body })
+    this.emit('notify', { key, title, body, page })
   }
 
   getNotifications () { return [...(this.activityStore.data.notifications || [])].reverse() }

@@ -135,7 +135,7 @@ function avatar (who, size = 40, online = false) {
 // ---------- state ------------------------------------------------------------
 
 const UI_DEFAULTS = { motion: true, bg: null, bgMode: 'solid', solid: '#0e0e0e' }
-const APP_VERSION = '0.6.3'
+const APP_VERSION = '0.7.0'
 const UI = (() => {
   try { return { ...UI_DEFAULTS, ...JSON.parse(localStorage.getItem('koprik.ui') || '{}') } } catch { return { ...UI_DEFAULTS } }
 })()
@@ -287,12 +287,13 @@ function renderRail () {
   const unread = S.st.contacts.reduce((s, c) => s + c.unread, 0) + S.st.requests.length
   const active = S.xf.groups.filter(g => ['active', 'queued'].includes(g.status)).length + S.xf.uploads.length
   const v = S.view
-  const page = ['downloads', 'settings', 'notifications'].includes(v.mode)
+  const page = ['downloads', 'settings', 'notifications', 'phone'].includes(v.mode)
   $('#rail').innerHTML = `
     <div class="rail-me" data-act="home" title="${tr('Home')} · ${esc(S.st.me.name)}">${avatar({ ...S.st.me }, 40)}</div>
     <button class="rail-btn ${S.list === 'chats' && !page ? 'on' : ''}" data-act="list-chats" title="${tr('Chats')}">${icon('chat')}${unread ? `<span class="badge">${unread}</span>` : ''}</button>
     <button class="rail-btn ${S.list === 'folders' && !page ? 'on' : ''}" data-act="list-folders" title="${tr('My folders')}">${icon('folder')}</button>
     <div class="spacer"></div>
+    <button class="rail-btn ${v.mode === 'phone' ? 'on' : ''}" data-act="phone-page" title="${tr('Phone')}">${icon('phone')}${S.phone && S.phone.asks.length ? `<span class="badge">${S.phone.asks.length}</span>` : S.phone && S.phone.on ? '<span class="live-dot"></span>' : ''}</button>
     <button class="rail-btn ${v.mode === 'notifications' ? 'on' : ''}" data-act="notifications-page" title="${tr('Notifications')}">${icon('bell')}${S.notifUnread ? `<span class="badge">${S.notifUnread}</span>` : ''}</button>
     <button class="rail-btn ${v.mode === 'downloads' ? 'on' : ''}" data-act="downloads-page" title="${tr('Downloads & analytics')}">${icon('download')}${active ? `<span class="badge">${active}</span>` : ''}</button>
     <button class="rail-btn ${v.mode === 'settings' ? 'on' : ''}" data-act="settings" title="${tr('Settings')}">${icon('gear')}</button>`
@@ -451,6 +452,7 @@ function renderMain () {
   } else if (v.mode === 'local' && localFolder(v.folderId)) html = viewLocal(localFolder(v.folderId), false)
   else if (v.mode === 'downloads') { renderDownloadsPage(); return }
   else if (v.mode === 'notifications') { renderNotifications(); return }
+  else if (v.mode === 'phone') { renderPhonePage(); return }
   else if (v.mode === 'settings') { renderSettingsPage(); return }
   else html = viewHome()
   main.dataset.page = ''
@@ -1239,7 +1241,7 @@ function renderNotifications () {
     const day = new Date(n.at).toDateString()
     const sep = day !== lastDay ? `<div class="notif-day">${esc(fmtDay(n.at))}</div>` : ''
     lastDay = day
-    return `${sep}<div class="side-row click notif ${n.read ? '' : 'unread-row'}" data-act="notif-open" data-key="${esc(n.key || '')}">
+    return `${sep}<div class="side-row click notif ${n.read ? '' : 'unread-row'}" data-act="notif-open" data-key="${esc(n.key || '')}" data-page="${esc(n.page || '')}">
       ${c ? avatar(c, 36) : `<div class="ficon" style="background:#2a2c2f;color:#fff">${icon('bell')}</div>`}
       <div style="flex:1;min-width:0"><b>${esc(n.title)}</b><div class="fsub" style="font-family:inherit;white-space:normal">${esc(n.body)}</div></div>
       <span class="tm">${esc(hm(n.at))}</span></div>`
@@ -1248,6 +1250,88 @@ function renderNotifications () {
     <div class="page-head"><h1>${tr('Notifications')}</h1>${list.length ? `<button class="btn sm ghost" data-act="notif-clear">${tr('Clear all')}</button>` : ''}</div>
     <div class="chart-card">${rows || `<div class="side-empty2">${tr('No notifications yet. New messages, files and finished downloads show up here.')}</div>`}</div></div>`
   if (S.notifUnread) api.call('markNotificationsRead').then(loadNotifs).catch(() => {})
+}
+
+// ---------- Phone page: exchange files with a phone on the same Wi-Fi ----------------
+
+async function loadPhone () {
+  try { S.phone = await api.phone('state') } catch { return }
+  S.phoneActive = S.phone.active
+  if (S.st) renderRail()
+  if (S.view.mode === 'phone') renderPhonePage()
+}
+async function phoneCall (method, ...args) {
+  try { return await api.phone(method, ...args) } catch (e) { toast(cleanErr(e), 'error') } finally { loadPhone() }
+}
+async function phoneAdd (paths) {
+  if (!paths.length) return
+  const n = await phoneCall('addOffers', paths)
+  if (n === 0) toast('Already on the list')
+}
+
+function renderPhonePage () {
+  const main = $('#main')
+  const P = S.phone
+  const scroll = main.dataset.page === 'phone' && $('.page', main) ? $('.page', main).scrollTop : 0
+  main.dataset.page = 'phone'
+  const drop = `<div class="dropzone">${tr('Drop to put on the phone')}</div>`
+  if (!P) { main.innerHTML = ''; return }
+  if (!P.on) {
+    main.innerHTML = `<div class="page wide"><div class="page-head"><h1>${tr('Phone')}</h1></div>
+      <div class="chart-card phone-off">
+        <p>${tr('Send files between this computer and a phone over your Wi-Fi. The phone needs no app: it scans a QR code and uses its browser. Files stay inside your network.')}</p>
+        <button class="btn primary" data-act="phone-on">${icon('phone')}${tr('Turn on phone access')}</button>
+        ${P.error ? `<div class="hint" style="color:var(--red)">${esc(P.error)}</div>` : ''}
+        <div class="hint">${tr('Use it on a network you trust. Inside the Wi-Fi these transfers are not encrypted, unlike transfers between Koprik contacts.')}</div>
+      </div></div>`
+    return
+  }
+  const u = P.urls.find(x => x.address === S.phoneAddr) || P.urls[0]
+  const asks = P.asks.map(a => `<div class="request phone-ask"><div><b>${tr('{name} wants to connect', { name: esc(a.name) })}</b><span>${tr('Allow only if the phone shows the number {n}', { n: `<strong>${esc(a.number)}</strong>` })}</span></div>
+      <button class="btn sm primary" data-act="phone-answer" data-id="${esc(a.id)}" data-yes="1">${tr('Allow')}</button><button class="btn sm ghost" data-act="phone-answer" data-id="${esc(a.id)}" data-yes="0">${tr('Decline')}</button></div>`).join('')
+  const offers = P.offers.map(o => `<div class="side-row">${ficon(o.name, o.kind)}
+      <div style="flex:1;min-width:0">${fileName(o.name, o.kind)}<div class="fsub">${o.missing ? `<span class="missing">${tr('missing on disk')}</span>` : o.kind === 'dir' ? tr('Folder') : fmtBytes(o.size)}</div></div>
+      <button class="btn icon sm ghost" data-act="phone-remove" data-id="${esc(o.id)}" title="${tr('Remove from the phone (file stays on disk)')}">${icon('x')}</button></div>`).join('')
+  const recent = P.recent.map(r => `<div class="side-row click" data-act="open-file" data-path="${esc(r.path)}">${ficon(r.name, 'file')}
+      <div style="flex:1;min-width:0">${fileName(r.name)}<div class="fsub">${fmtBytes(r.size)} · ${esc(r.device)} · ${esc(hm(r.at))}</div></div>
+      <button class="btn icon sm ghost" data-act="reveal" data-path="${esc(r.path)}" title="${tr('Show in folder')}">${icon('open')}</button></div>`).join('')
+  const devices = P.devices.map(d => `<div class="side-row"><div class="ficon" style="background:#2a2c2f;color:#fff">${icon('phone')}</div>
+      <div style="flex:1;min-width:0"><b>${esc(d.name)}</b><div class="fsub">${d.online ? tr('Connected') : tr('last seen {when}', { when: esc(fmtAgo(d.lastSeen)) })}</div></div>
+      <button class="btn sm ghost" data-act="phone-forget" data-id="${esc(d.id)}">${tr('Disconnect')}</button></div>`).join('')
+  main.innerHTML = `${drop}<div class="page wide phone-page">
+    <div class="page-head"><h1>${tr('Phone')}</h1><button class="btn sm ghost" data-act="phone-off">${tr('Turn off')}</button></div>
+    ${asks}
+    <div class="chart-card phone-connect">
+      ${u ? `<div class="qr"><svg viewBox="-3 -3 ${u.qr.size + 6} ${u.qr.size + 6}" role="img" aria-label="QR"><path d="${u.qr.d}"/></svg></div>
+      <div class="phone-how"><b>${tr('Scan with the phone camera')}</b>
+        <p>${tr('The phone must be on the same Wi-Fi or router as this computer. Each code connects one phone.')}</p>
+        <button class="phone-url" data-act="copy" data-text="${esc(u.url)}" title="${tr('Copy')}">${esc(u.url.replace('http://', ''))}${icon('copy')}</button>
+        ${P.urls.length > 1 ? `<label class="phone-net">${tr('Network')}<select class="select" id="phone-net">${P.urls.map(x => `<option value="${esc(x.address)}" ${x === u ? 'selected' : ''}>${esc(x.name)} · ${esc(x.address)}</option>`).join('')}</select></label>` : ''}
+        <details><summary>${tr('The page does not open?')}</summary><p>${tr('Allow Koprik in the Windows Firewall for private and public networks, turn off any VPN, and avoid guest Wi-Fi: it often keeps devices apart. If several networks are listed here, try another one.')}</p></details>
+      </div>` : `<p>${tr('This computer is not connected to a local network.')}</p>`}
+    </div>
+    <div id="phone-active"></div>
+    <div class="chart-card"><div class="card-head"><h4>${tr('On the phone')}</h4>
+        <button class="btn sm" data-act="phone-files">${icon('filePlus')}${tr('Add files')}</button><button class="btn sm" data-act="phone-dirs">${icon('folder')}${tr('Add folder')}</button>${P.offers.length ? `<button class="btn sm ghost" data-act="phone-clear">${tr('Clear all')}</button>` : ''}</div>
+      ${offers || `<div class="side-empty2">${tr('Drop files here and they appear on the phone. Nothing is copied or uploaded.')}</div>`}
+      <label class="check-row"><input type="checkbox" id="phone-folders" ${P.folders ? 'checked' : ''}>${tr('Also show my Koprik folders on the phone')}</label></div>
+    <div class="chart-card"><div class="card-head"><h4>${tr('Received from the phone')}</h4><button class="btn sm ghost" data-act="reveal" data-path="${esc(P.dir)}">${icon('open')}${tr('Open folder')}</button></div>
+      ${recent || `<div class="side-empty2">${tr('Files sent from the phone are saved in the Phone folder inside your Koprik downloads.')}</div>`}</div>
+    ${devices ? `<div class="chart-card"><div class="card-head"><h4>${tr('Connected phones')}</h4></div>${devices}</div>` : ''}
+  </div>`
+  $('.page', main).scrollTop = scroll
+  $('#phone-folders').onchange = e => phoneCall('setFolders', e.target.checked)
+  if ($('#phone-net')) $('#phone-net').onchange = e => { S.phoneAddr = e.target.value; renderPhonePage() }
+  renderPhoneActive()
+}
+
+function renderPhoneActive () {
+  const el = $('#phone-active')
+  if (!el) return
+  const list = S.phoneActive || []
+  el.innerHTML = list.length ? `<div class="chart-card">${list.map(a => `<div class="side-row">${ficon(a.name, 'file')}
+    <div style="flex:1;min-width:0">${fileName(a.name)}<div class="fsub"><span>${a.dir === 'in' ? tr('From {name}', { name: esc(a.device) }) : tr('to {name}', { name: esc(a.device) })} · ${fmtBytes(a.done)} / ${fmtBytes(a.size)} · ${fmtSpeed(a.speed)}</span></div>
+    <div class="bar"><i style="width:${a.size ? (a.done / a.size * 100).toFixed(1) : 100}%"></i></div></div></div>`).join('')}</div>` : ''
 }
 
 // ---------- Settings page -------------------------------------------------------
@@ -1709,8 +1793,8 @@ const actions = {
   'plus-menu': el => { if ($('#menu')) closeMenu(); else openPlusMenu(el) },
   'contact-menu': el => { if ($('#menu')) closeMenu(); else contactMenu(el) },
   win: el => api.win && api.win(el.dataset.a),
-  'list-chats': () => { S.list = 'chats'; if (['downloads', 'settings', 'local', 'notifications'].includes(S.view.mode)) S.view = S.lastChat && contact(S.lastChat) ? { mode: 'chat', key: S.lastChat } : { mode: 'home' }; render() },
-  'list-folders': () => { S.list = 'folders'; if (['downloads', 'settings', 'notifications'].includes(S.view.mode)) S.view = { mode: 'home' }; render() },
+  'list-chats': () => { S.list = 'chats'; if (['downloads', 'settings', 'local', 'notifications', 'phone'].includes(S.view.mode)) S.view = S.lastChat && contact(S.lastChat) ? { mode: 'chat', key: S.lastChat } : { mode: 'home' }; render() },
+  'list-folders': () => { S.list = 'folders'; if (['downloads', 'settings', 'notifications', 'phone'].includes(S.view.mode)) S.view = { mode: 'home' }; render() },
   'downloads-page': () => go({ mode: 'downloads' }),
   'dl-tab': el => { S.dlTab = el.dataset.tab; if (S.dlTab === 'analytics') loadStats(); renderDownloadsPage() },
   analytics: () => { S.dlTab = 'analytics'; go({ mode: 'downloads' }) },
@@ -1868,8 +1952,17 @@ const actions = {
   }),
   'request-key': async el => { await run('requestKey', el.dataset.key); toast('Request sent. You can copy their key once they agree.'); loadChat(S.view.key) },
   'key-answer': async el => { await run('answerKeyRequest', S.view.key, el.dataset.id, el.dataset.yes === '1'); loadChat(S.view.key) },
+  'phone-page': () => go({ mode: 'phone' }),
+  'phone-on': () => phoneCall('start'),
+  'phone-off': () => phoneCall('stop'),
+  'phone-files': async () => phoneAdd(await api.pick('files')),
+  'phone-dirs': async () => phoneAdd(await api.pick('folders')),
+  'phone-remove': el => phoneCall('removeOffer', el.dataset.id),
+  'phone-clear': () => phoneCall('clearOffers'),
+  'phone-answer': el => phoneCall('answerAsk', el.dataset.id, el.dataset.yes === '1'),
+  'phone-forget': el => phoneCall('removeDevice', el.dataset.id),
   'notifications-page': () => go({ mode: 'notifications' }),
-  'notif-open': el => { if (el.dataset.key && contact(el.dataset.key)) { S.list = 'chats'; go({ mode: 'chat', key: el.dataset.key }) } },
+  'notif-open': el => { if (el.dataset.page === 'phone') go({ mode: 'phone' }); else if (el.dataset.key && contact(el.dataset.key)) { S.list = 'chats'; go({ mode: 'chat', key: el.dataset.key }) } },
   'update-check': async () => { S.update = { ...(S.update || {}), status: 'checking' }; onUpdate(S.update); try { onUpdate(await api.checkUpdate()) } catch (e) { onUpdate({ status: 'error', error: cleanErr(e) }) } },
   'update-install': async () => {
     const u = S.update || {}
@@ -1909,7 +2002,7 @@ document.addEventListener('dragenter', e => {
   if (mainEl().contains(e.target)) {
     dragDepth++
     const v = S.view
-    if (v.mode === 'local' || v.mode === 'home' || v.mode === 'chat') mainEl().classList.add('dragging')
+    if (['local', 'home', 'chat', 'phone'].includes(v.mode)) mainEl().classList.add('dragging')
   }
   const row = e.target.closest && e.target.closest('[data-drop],[data-dropkey]')
   $$('.row.drop,.chat-row.drop').forEach(r => r !== row && r.classList.remove('drop'))
@@ -1935,6 +2028,7 @@ document.addEventListener('drop', async e => {
     return sendFilesTo(v.key, paths)
   }
   if (v.mode === 'local') return addPaths(v.folderId, paths)
+  if (v.mode === 'phone') return phoneAdd(paths)
   if (v.mode === 'home') {
     const name = paths.length === 1 ? paths[0].split(/[\\/]/).filter(Boolean).pop() : tr('Shared files')
     const id = await run('createFolder', name, null)
@@ -1950,7 +2044,8 @@ document.head.appendChild(style)
 // ---------- paste files or screenshots (Ctrl+V) into a chat ------------------------
 
 document.addEventListener('paste', async ev => {
-  if (S.view.mode !== 'chat' || S.view.sub) return
+  const toPhone = S.view.mode === 'phone'
+  if (!toPhone && (S.view.mode !== 'chat' || S.view.sub)) return
   const dt = ev.clipboardData
   if (!dt) return
   const files = [...(dt.files || [])]
@@ -1968,7 +2063,8 @@ document.addEventListener('paste', async ev => {
     }
     if (p) paths.push(p)
   }
-  if (paths.length) sendFilesTo(S.view.key, paths)
+  if (!paths.length) return
+  if (toPhone) phoneAdd(paths); else sendFilesTo(S.view.key, paths)
 })
 
 // ---------- background -----------------------------------------------------------
@@ -2014,9 +2110,10 @@ api.on('peer-changed', key => {
   }
 })
 api.on('toast', n => {
+  if (n.page && S.view.mode === n.page) return
   if (S.view.mode === 'chat' && S.view.key === n.key) return // already looking at it
   const c = n.key && contact(n.key)
-  toast({ html: `${c ? avatar(c, 0) && '' : ''}<b>${esc(n.title)}</b>${esc(n.body)}` }, '', n.key ? () => { S.list = 'chats'; go({ mode: 'chat', key: n.key }) } : null)
+  toast({ html: `${c ? avatar(c, 0) && '' : ''}<b>${esc(n.title)}</b>${esc(n.body)}` }, '', n.key ? () => { S.list = 'chats'; go({ mode: 'chat', key: n.key }) } : n.page ? () => go({ mode: n.page }) : null)
 })
 api.on('open-chat', key => { S.list = 'chats'; go({ mode: 'chat', key }) })
 window.addEventListener('focus', () => { if (S.view.mode === 'chat') markReadIfNeeded(S.view.key) })
@@ -2033,6 +2130,9 @@ setInterval(() => { if (S.st) { renderListBody(); if (S.view.mode === 'chat' && 
   if (api.platform === 'darwin') document.body.classList.add('mac')
   else document.body.classList.add('native-caption')
   api.on('notifications', loadNotifs)
+  api.on('phone', loadPhone)
+  api.on('phone-progress', p => { S.phoneActive = p; renderPhoneActive() })
+  api.on('open-page', mode => go({ mode }))
   loadNotifs()
   for (const id of ['list', 'main', 'side']) $('#' + id).classList.add('glass')
   applyBackground()
@@ -2041,4 +2141,5 @@ setInterval(() => { if (S.st) { renderListBody(); if (S.view.mode === 'chat' && 
   S.xf = await api.call('transfers')
   renderSide(); renderRail()
   renderUpdateBanner()
+  loadPhone()
 })()

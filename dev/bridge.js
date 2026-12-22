@@ -8,6 +8,7 @@ const path = require('path')
 const os = require('os')
 const createTestnet = require('hyperdht/testnet')
 const { Engine } = require('../src/engine')
+const { PhoneServer } = require('../src/phone/server')
 const jpeg = require('jpeg-js')
 const { execFileSync } = require('child_process')
 
@@ -34,7 +35,7 @@ window.koprik = (() => {
   const p = new URLSearchParams(location.search).get('p') || 'a'
   const handlers = {}
   const es = new EventSource('/events?p=' + p)
-  ;['state', 'transfers', 'peer-changed', 'activity', 'toast', 'open-chat', 'notifications'].forEach(ch => es.addEventListener(ch, e => (handlers[ch] || []).forEach(fn => fn(JSON.parse(e.data)))))
+  ;['state', 'transfers', 'peer-changed', 'activity', 'toast', 'open-chat', 'notifications', 'phone', 'phone-progress'].forEach(ch => es.addEventListener(ch, e => (handlers[ch] || []).forEach(fn => fn(JSON.parse(e.data)))))
   const post = async (url, body) => {
     const r = await fetch(url + '?p=' + p, { method: 'POST', body: JSON.stringify(body) })
     const j = await r.json()
@@ -43,6 +44,7 @@ window.koprik = (() => {
   }
   return {
     call: (method, ...args) => post('/call', { method, args }),
+    phone: (method, ...args) => post('/phone', { method, args }),
     pick: kind => post('/pick', { kind }),
     reveal: p => post('/reveal', { p }),
     open: p => post('/reveal', { p }),
@@ -97,6 +99,7 @@ window.koprik = (() => {
     extra.push(e)
   }
 
+  const phones = {}
   const clients = { a: new Set(), b: new Set() }
   const sse = (p, ev, data) => { for (const res of clients[p]) res.write(`event: ${ev}\ndata: ${JSON.stringify(data ?? null)}\n\n`) }
   for (const p of ['a', 'b']) {
@@ -106,6 +109,9 @@ window.koprik = (() => {
     engines[p].on('activity', a => sse(p, 'activity', a))
     engines[p].on('notify', n => sse(p, 'toast', n))
     engines[p].on('notifications', () => sse(p, 'notifications'))
+    phones[p] = new PhoneServer({ file: path.join(TMP, p, 'phone.json'), engine: engines[p] })
+    phones[p].on('changed', () => sse(p, 'phone'))
+    phones[p].on('progress', x => sse(p, 'phone-progress', x))
   }
 
   const body = req => new Promise(r => { let s = ''; req.on('data', d => (s += d)); req.on('end', () => r(s ? JSON.parse(s) : {})) })
@@ -130,6 +136,9 @@ window.koprik = (() => {
         } else if (url.pathname === '/call') {
           if (!Engine.API.includes(b.method)) throw new Error('bad method')
           data = await engines[p][b.method](...(b.args || []))
+        } else if (url.pathname === '/phone') {
+          if (!PhoneServer.API.includes(b.method)) throw new Error('bad method')
+          data = await phones[p][b.method](...(b.args || []))
         } else if (url.pathname === '/pick') data = picks[p][b.kind] || []
         else if (url.pathname === '/reveal') data = null
         else if (url.pathname === '/avatar') data = null

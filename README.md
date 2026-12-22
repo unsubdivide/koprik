@@ -72,6 +72,7 @@ Under the hood Koprik uses [Hyperswarm](https://github.com/holepunchto/hyperswar
 - **Notes** on folders ("Final comp v3, approved")
 - **Drop files on a contact** to send them: a new folder is made and shared with just that person
 - **Notifications**: desktop pop-ups plus a Notifications page with the full history
+- **Phone access on your Wi-Fi**: open the Phone page, scan the QR code, and exchange files with a phone through its browser, no app needed. Off by default; each phone needs a one-time code or your approval, sees only what you put there, and interrupted uploads continue. These local transfers use plain HTTP, so turn it on only on networks you trust
 - **Languages**: English, Russian and Uzbek (Settings → Language)
 - **Runs in the background**: closing the window keeps Koprik in the tray near the clock, so transfers keep going. Quit from the tray icon. Optional: start with Windows (starts quietly in the tray)
 - **Automatic updates** from GitHub Releases: checked on launch and every few hours, downloaded in the background, installed when you close Koprik or on "Restart and update". Can be turned off in Settings
